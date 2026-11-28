@@ -56,6 +56,12 @@ const DEFAULT_ZOOM = 9;
  */
 const SKITOURENGURU_TILES = 'https://map.skitourenguru.com/AP_SG_TOPO_MINI.tms?x={x}&y={y}&z={z}';
 
+/**
+ * Selected-pin animation. true = radar waves expanding from the pin tip,
+ * false = the classic box-shadow pulse ring.
+ */
+const SELECTED_PIN_RADAR = true;
+
 @Component({
   selector: 'app-home',
   imports: [ResultsList, FilterSheet, FilterDropdown, RouterLink, TPipe, LangSwitcher],
@@ -652,12 +658,13 @@ export class Home implements AfterViewInit, OnDestroy {
   private applySelectionHighlight(id: number | null): void {
     // Clear the previous selection highlight.
     for (const marker of this.markers.values()) {
-      marker.getElement()?.classList.remove('pin--selected');
+      marker.getElement()?.classList.remove('pin--selected', 'pin--radar');
     }
     if (id == null) return;
     const el = this.markers.get(id)?.getElement();
     if (el) {
       el.classList.add('pin--selected');
+      if (SELECTED_PIN_RADAR) el.classList.add('pin--radar');
       // Bring the selected pin to the front.
       this.markers.get(id)?.setZIndexOffset(1000);
     }
