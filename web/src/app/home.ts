@@ -246,6 +246,21 @@ export class Home implements AfterViewInit, OnDestroy {
       primary.on('tileerror', () => {
         if (fallback || !this.map) return;
         fallback = leaflet.tileLayer(FALLBACK_TILES, { maxZoom: 17, zIndex: 0 });
+        // Consent: the tiles are EXCLUDED from consentmanager's auto-blocking
+        // (data-cmp-ab="1"), so they load without the user's consent. The
+        // attribute must be set before the tile is inserted into the DOM,
+        // hence the custom createTile (mirrors Leaflet's default one).
+        const fb = fallback as any;
+        fb.createTile = (coords: import('leaflet').Coords, done: import('leaflet').DoneCallback) => {
+          const tile = document.createElement('img');
+          leaflet.DomEvent.on(tile, 'load', () => fb._tileOnLoad(done, tile));
+          leaflet.DomEvent.on(tile, 'error', (e) => fb._tileOnError(done, tile, e));
+          tile.alt = '';
+          tile.setAttribute('role', 'presentation');
+          tile.setAttribute('data-cmp-ab', '1');
+          tile.src = fallback!.getTileUrl(coords);
+          return tile;
+        };
         // Licence text as requested by OpenTopoMap (opentopomap.org/about).
         // Built on demand so it follows the current UI language.
         fallback.getAttribution = () =>
