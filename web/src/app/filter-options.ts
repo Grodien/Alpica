@@ -8,6 +8,8 @@
  *
  * Colors match the activity palette (see activity-icons.ts / styles.css).
  */
+import { sourceDisplay } from './source-display';
+
 export interface FilterCategory {
   /** Canonical category key (matches the DB `category` column). */
   key: string;
@@ -40,9 +42,8 @@ export interface FilterSource {
   label: string;
 }
 
-export const FILTER_SOURCES: FilterSource[] = [
-  { key: 'camptocamp',  label: 'camptocamp' },
-  { key: 'gipfelbuch',  label: 'Gipfelbuch' },
-  { key: 'powderguide', label: 'POWDERGUIDE' },
-  { key: 'skitour',     label: 'Skitour' },
-];
+/** Labels come from sourceDisplay() so the filter matches the result list
+    (camptocamp.org, gipfelbuch.ch, PowderGuide.com, skitour.fr). */
+export const FILTER_SOURCES: FilterSource[] = ['camptocamp', 'gipfelbuch', 'powderguide', 'skitour', 'skida', 'regobs'].map(
+  (key) => ({ key, label: sourceDisplay(key) }),
+);

@@ -65,6 +65,9 @@ export const de: Dict = {
   'result.noTitle': 'Ohne Titel',
   'result.author': 'Autor: {name}',
   'result.reportOn': 'Bericht auf {source}',
+  'result.viewOnSkida': 'In der Skida-App ansehen',
+  'result.viewOnRegobs': 'Original auf Regobs',
+  'result.licenseLabel': 'Lizenz:',
   'result.emptyViewport': 'Keine Ergebnisse im aktuellen Kartenausschnitt.',
   'result.ageToday': 'Heute',
   'result.ageYesterday': 'Gestern',
@@ -82,6 +85,7 @@ export const de: Dict = {
   'activity.paraglide': 'Gleitschirm',
   'activity.mountaineering': 'Hochtour',
   'activity.hike': 'Wanderung',
+  'activity.observation': 'Beobachtung',
   'activity.fallback': 'Tour',
 
   // --- Category filter labels ---

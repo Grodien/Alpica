@@ -18,6 +18,13 @@ export interface Report {
   activity: string | null;
   category: string | null;
   url: string | null;
+  /** Original observation (e.g. regobs.no), in addition to `url`. */
+  sourceUrl: string | null;
+  /** Licence name (e.g. "NLOD 2.0") and link, when the source requires it. */
+  license: string | null;
+  licenseUrl: string | null;
+  /** Ready-made credit text, e.g. "Observation by X via Regobs / Varsom". */
+  attribution: string | null;
 }
 
 export interface SearchResponse {

@@ -31,6 +31,21 @@ export class ResultsList {
   protected readonly display = activityDisplay;
   protected readonly sourceName = sourceDisplay;
 
+  /**
+   * Varsom logo (required next to Regobs observations, NLOD 2.0). The SVG is
+   * the header logo of varsom.no (NVE).
+   */
+  protected readonly varsomLogoUrl: string | null = 'assets/logo/varsom.svg';
+
+  /** Reports from the Skida Partner API (skida, regobs). */
+  protected isPartner(r: Report): boolean {
+    return r.source === 'skida' || r.source === 'regobs';
+  }
+
+  protected showVarsomLogo(r: Report): boolean {
+    return r.source === 'regobs' && !!this.varsomLogoUrl;
+  }
+
   /** Translated activity label for a report (from its matched display rule). */
   protected activityLabel(activity: string | null): string {
     return this.i18n.t(activityDisplay(activity).labelKey);

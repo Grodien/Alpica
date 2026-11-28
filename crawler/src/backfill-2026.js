@@ -69,12 +69,15 @@ import { powderguideAdapter } from './powderguide.js';
 import { camptocampAdapter } from './camptocamp.js';
 import { skitourAdapter } from './skitour.js';
 import { gipfelbuchAdapter } from './gipfelbuch.js';
+import { skidaAdapter, regobsAdapter } from './skida.js';
 
 const ADAPTERS = {
   [powderguideAdapter.source]: powderguideAdapter,
   [camptocampAdapter.source]: camptocampAdapter,
   [skitourAdapter.source]: skitourAdapter,
   [gipfelbuchAdapter.source]: gipfelbuchAdapter,
+  [skidaAdapter.source]: skidaAdapter,
+  [regobsAdapter.source]: regobsAdapter,
 };
 
 /** Default backfill window: all of 2026 from Jan 1 up to "now". */

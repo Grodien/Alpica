@@ -184,6 +184,14 @@
   white-space: nowrap;
 }
 
+/* Row holding the source link(s); stays on one line, wraps only if too narrow. */
+.result__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+}
+
 /* Source link: Nunito Sans Regular 14, primary blue, button reset. */
 .result__link {
   align-self: flex-start;
@@ -201,7 +209,43 @@
   line-height: 14px;
   color: var(--mr-primary);
 }
+a.result__link {
+  text-decoration: none;
+}
 .result__link-icon {
   font-size: 14px;
   line-height: 1;
+}
+
+/* Partner credit line (Skida / Regobs): attribution, licence link, logo. */
+.result__credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.15rem 0.6rem;
+  margin-top: 0.2rem;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 1.3;
+  color: #8f9193;
+}
+.result__credit a {
+  color: var(--mr-primary);
+}
+.result__credit-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+/* Licence stays flush right, even when it wraps onto its own line. */
+.result__credit-license {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.result__credit-logo {
+  height: 16px;
+  width: 16px;
 }

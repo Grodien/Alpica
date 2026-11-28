@@ -48,20 +48,65 @@
           @if (report.description || report.place) {
             <p class="result__desc">{{ report.description || report.place }}</p>
           }
-          @if (report.author) {
+          @if (report.author && !report.attribution) {
             <span class="result__author">{{ 'result.author' | t: { name: report.author } }}</span>
           }
         </div>
 
-        @if (report.url) {
-          <button
-            type="button"
-            class="result__link"
-            (click)="open.emit(report); $event.stopPropagation()"
-          >
-            {{ 'result.reportOn' | t: { source: sourceName(report.source) } }}
-            <span class="result__link-icon" aria-hidden="true">↗</span>
-          </button>
+        <!-- Links on one row: main link (+ Regobs original link for Regobs entries). -->
+        @if (report.url || report.sourceUrl) {
+          <div class="result__links">
+            @if (report.url) {
+              <button
+                type="button"
+                class="result__link"
+                (click)="open.emit(report); $event.stopPropagation()"
+              >
+                @if (isPartner(report)) {
+                  {{ 'result.viewOnSkida' | t }}
+                } @else {
+                  {{ 'result.reportOn' | t: { source: sourceName(report.source) } }}
+                }
+                <span class="result__link-icon" aria-hidden="true">↗</span>
+              </button>
+            }
+            @if (report.sourceUrl) {
+              <a
+                class="result__link"
+                [href]="report.sourceUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                (click)="$event.stopPropagation()"
+              >
+                {{ 'result.viewOnRegobs' | t }}
+                <span class="result__link-icon" aria-hidden="true">↗</span>
+              </a>
+            }
+          </div>
+        }
+
+        <!-- Partner credit: attribution (left), licence link (right-aligned). -->
+        @if (report.attribution) {
+          <div class="result__credit">
+            <span class="result__credit-text">
+              @if (showVarsomLogo(report)) {
+                <img class="result__credit-logo" [src]="varsomLogoUrl" alt="Varsom" />
+              }
+              <span>{{ report.attribution }}</span>
+            </span>
+            @if (report.license && report.licenseUrl) {
+              <span class="result__credit-license">
+                {{ 'result.licenseLabel' | t }}
+                <a
+                  [href]="report.licenseUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  (click)="$event.stopPropagation()"
+                  >{{ report.license }}</a
+                >
+              </span>
+            }
+          </div>
         }
       </div>
     </li>

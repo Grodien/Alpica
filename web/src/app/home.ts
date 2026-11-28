@@ -6,8 +6,10 @@ import {
   PLATFORM_ID,
   ViewChild,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -137,8 +139,22 @@ export class Home implements AfterViewInit, OnDestroy {
     return [selected, ...all.filter((r) => r.id !== id)];
   });
 
+  /** Pin labels/tooltips are translated text, so redraw them when the language
+      changes (the map view itself is untouched). */
+  private readonly redrawOnLangChange = effect(() => {
+    this.i18n.lang();
+    untracked(() => {
+      if (this.L && this.layer) this.drawMarkers(this.results());
+    });
+  });
+
   private onResize = (): void => {
+    const wasDesktop = this.isDesktop();
     this.isDesktop.set(window.innerWidth >= DESKTOP_BREAKPOINT);
+    // Tooltips are desktop-only, so redraw the pins when the layout flips.
+    if (wasDesktop !== this.isDesktop() && this.L && this.layer) {
+      this.drawMarkers(this.results());
+    }
     // The map container size changes between layouts; keep Leaflet in sync.
     setTimeout(() => this.map?.invalidateSize(), 0);
   };
@@ -452,6 +468,46 @@ export class Home implements AfterViewInit, OnDestroy {
     this.drawMarkers(results);
   }
 
+  /**
+   * Shrink-wraps a tooltip that wrapped onto several lines. With only CSS, a
+   * wrapped text keeps the full max-width box (empty space on the right), so we
+   * measure the widest line and set the box to exactly that width, then let
+   * Leaflet re-center it above the pin.
+   */
+  private fitTooltip(tooltip: import('leaflet').Tooltip, text: HTMLElement): void {
+    const el = tooltip.getElement();
+    if (!el) return;
+    el.style.width = ''; // back to CSS max-content before measuring
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    const rects = Array.from(range.getClientRects()).filter((r) => r.width > 0);
+    if (rects.length < 2) return; // single line already fits snugly
+    const textWidth =
+      Math.max(...rects.map((r) => r.right)) - Math.min(...rects.map((r) => r.left));
+    const cs = getComputedStyle(el);
+    const extra =
+      cs.boxSizing === 'border-box'
+        ? parseFloat(cs.paddingLeft) +
+          parseFloat(cs.paddingRight) +
+          parseFloat(cs.borderLeftWidth) +
+          parseFloat(cs.borderRightWidth)
+        : 0;
+    el.style.width = `${Math.ceil(textWidth + extra) + 1}px`;
+    tooltip.update();
+  }
+
+  /** "YYYY-MM-DD…" or ISO -> "DD.MM.YYYY" (same format as the result cards). */
+  private formatReportDate(date: string | null): string {
+    if (!date) return '';
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(date.trim());
+    if (m) return `${m[3]}.${m[2]}.${m[1]}`;
+    const parsed = new Date(date);
+    if (Number.isNaN(parsed.getTime())) return '';
+    const d = String(parsed.getDate()).padStart(2, '0');
+    const mo = String(parsed.getMonth() + 1).padStart(2, '0');
+    return `${d}.${mo}.${parsed.getFullYear()}`;
+  }
+
   private drawMarkers(results: Report[]): void {
     if (!this.L || !this.layer) return;
     this.layer.clearLayers();
@@ -461,19 +517,37 @@ export class Home implements AfterViewInit, OnDestroy {
       if (r.latitude == null || r.longitude == null) continue;
       const { iconUrl, labelKey, color } = activityDisplay(r.activity);
       const label = this.i18n.t(labelKey);
+      const desktop = this.isDesktop();
       const marker = this.L.marker([r.latitude, r.longitude], {
         icon: this.L.divIcon({
           className: 'pin',
           // Teardrop pin in the category color with the white category icon.
           // The icon SVG is single-color, recolored to white via a CSS filter.
+          // Desktop uses the richer hover tooltip below instead of a native title.
           html:
-            `<span class="pin__drop" style="background:${color}" title="${label}">` +
+            `<span class="pin__drop" style="background:${color}"${desktop ? '' : ` title="${label}"`}>` +
             `<img class="pin__img" src="${iconUrl}" alt="" />` +
             `</span>`,
           iconSize: [34, 42],
           iconAnchor: [17, 42],
+          // Tooltip sits just above the top of the pin.
+          tooltipAnchor: [0, -40],
         }),
       });
+      if (desktop) {
+        // "Route type – Title, Date" on mouseover. Built as a DOM node with
+        // textContent so report titles (external data) are never parsed as HTML.
+        const text = document.createElement('span');
+        const date = this.formatReportDate(r.date);
+        text.textContent =
+          `${label} – ${r.title || this.i18n.t('result.noTitle')}` + (date ? `, ${date}` : '');
+        marker.bindTooltip(text, {
+          direction: 'top',
+          className: 'pin-tooltip',
+          opacity: 1,
+        });
+        marker.on('tooltipopen', (e) => this.fitTooltip(e.tooltip, text));
+      }
       marker.on('click', () => this.selectReport(r.id));
       marker.addTo(this.layer);
       this.markers.set(r.id, marker);

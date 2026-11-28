@@ -20,6 +20,8 @@ interface ActivityDisplay {
 const CAT = 'assets/categories';
 
 const RULES: Array<{ match: RegExp } & ActivityDisplay> = [
+  // Condition observations (Skida / Regobs) — not a tour.
+  { match: /^observation$/i,                      iconUrl: `${CAT}/anderes.svg`,     labelKey: 'activity.observation',    color: '#0072bb' },
   { match: /ski.?tour|skitour/i,                 iconUrl: `${CAT}/ski.svg`,         labelKey: 'activity.skitour',        color: '#0072bb' },
   { match: /freeride/i,                           iconUrl: `${CAT}/freeride.svg`,    labelKey: 'activity.freeride',       color: '#0072bb' },
   { match: /snowshoe|schneeschuh|raquette/i,      iconUrl: `${CAT}/schneeschuh.svg`, labelKey: 'activity.snowshoe',       color: '#0072bb' },

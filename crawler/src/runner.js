@@ -88,14 +88,24 @@ export async function upsertRaw(pool, source, sourceId, item) {
 
 export async function upsertNormalized(pool, r) {
   // Derive the single normalized category from the raw activity token list.
-  const row = { description: null, ...r, category: categorize(r.activity) };
+  const row = {
+    description: null,
+    source_url: null,
+    license: null,
+    license_url: null,
+    attribution: null,
+    ...r,
+    category: categorize(r.activity),
+  };
   await pool.query(
     `INSERT INTO reports
        (source, source_id, title, report_date, latitude, longitude,
-        place, description, author, thumbnail, activity, category, url)
+        place, description, author, thumbnail, activity, category, url,
+        source_url, license, license_url, attribution)
      VALUES
        (:source, :source_id, :title, :report_date, :latitude, :longitude,
-        :place, :description, :author, :thumbnail, :activity, :category, :url)
+        :place, :description, :author, :thumbnail, :activity, :category, :url,
+        :source_url, :license, :license_url, :attribution)
      ON DUPLICATE KEY UPDATE
         title = VALUES(title),
         report_date = VALUES(report_date),
@@ -107,7 +117,11 @@ export async function upsertNormalized(pool, r) {
         thumbnail = VALUES(thumbnail),
         activity = VALUES(activity),
         category = VALUES(category),
-        url = VALUES(url)`,
+        url = VALUES(url),
+        source_url = VALUES(source_url),
+        license = VALUES(license),
+        license_url = VALUES(license_url),
+        attribution = VALUES(attribution)`,
     row
   );
 }

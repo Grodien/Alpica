@@ -4,6 +4,7 @@ import { powderguideAdapter } from './powderguide.js';
 import { camptocampAdapter } from './camptocamp.js';
 import { skitourAdapter } from './skitour.js';
 import { gipfelbuchAdapter } from './gipfelbuch.js';
+import { skidaAdapter, regobsAdapter } from './skida.js';
 
 /**
  * Crawler entry point. Runs one or more source adapters through the generic
@@ -20,6 +21,8 @@ const ADAPTERS = {
   [camptocampAdapter.source]: camptocampAdapter,
   [skitourAdapter.source]: skitourAdapter,
   [gipfelbuchAdapter.source]: gipfelbuchAdapter,
+  [skidaAdapter.source]: skidaAdapter,
+  [regobsAdapter.source]: regobsAdapter,
 };
 
 async function main() {

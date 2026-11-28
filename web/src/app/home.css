@@ -158,6 +158,30 @@
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
 }
 
+/* Desktop hover tooltip on a pin: "Route type – Title, Date". */
+:host ::ng-deep .pin-tooltip {
+  /* Leaflet positions tooltips absolutely, which shrinks them to the pin's
+     width. max-content sizes to the text, capped at max-width, then wraps. */
+  width: max-content;
+  max-width: 420px;
+  white-space: normal;
+  /* Even line lengths when it wraps (the box is then shrink-wrapped in
+     home.ts fitTooltip). */
+  text-wrap: balance;
+  padding: 0.5rem 0.8rem;
+  border: none;
+  border-radius: 6px;
+  background: var(--mr-dark);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.35;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+:host ::ng-deep .pin-tooltip.leaflet-tooltip-top::before {
+  border-top-color: var(--mr-dark);
+}
+
 /* Persistent selection highlight (map pin <-> list item). Only one at a time.
    Same-size pin marked by a blue outline and a gentle pulsing blue ring. */
 :host ::ng-deep .pin--selected .pin__drop {
