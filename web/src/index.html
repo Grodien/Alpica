@@ -21,13 +21,33 @@
     ];
   </script>
 
-  <!-- Consent Management Platform (consentmanager). Loaded FIRST so its
-       auto-blocking can gate the Google tag below until consent is given. -->
+  <!-- Google Consent Mode v2 defaults ("Basic Implementation", see
+       consentmanager docs). Must run before any Google code: everything is
+       denied until the CMP sends a consent update. Requires
+       "Google Consent Mode" to be enabled in the consentmanager dashboard
+       (CMPs > Integrations). -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', {
+      'ad_storage': 'denied',
+      'analytics_storage': 'denied',
+      'ad_user_data': 'denied',
+      'ad_personalization': 'denied',
+      'wait_for_update': 500
+    });
+    dataLayer.push({ 'event': 'default_consent' });
+  </script>
+
+  <!-- Consent Management Platform (consentmanager). Loaded before the Google
+       tag so it can release it (and send the Consent Mode update) once the
+       user consents. -->
   <script type="text/javascript" data-cmp-ab="1" src="https://cdn.consentmanager.net/delivery/autoblocking/e5d836cd423f9.js" data-cmp-host="a.delivery.consentmanager.net" data-cmp-cdn="cdn.consentmanager.net" data-cmp-codesrc="0"></script>
 
-  <!-- Google tag (gtag.js) — IP anonymized. The CMP above auto-blocks this
-       until the user consents to analytics. -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-JGYEW4YW2J"></script>
+  <!-- Google tag (gtag.js) — IP anonymized. MANUALLY blocked for the Google
+       Analytics vendor (s26): no src until the CMP releases it after consent,
+       so the browser can't fetch it early (preload scanner) either. -->
+  <script async type="text/plain" class="cmplazyload" data-cmp-vendor="s26" data-cmp-src="https://www.googletagmanager.com/gtag/js?id=G-JGYEW4YW2J"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
