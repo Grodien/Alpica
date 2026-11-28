@@ -215,12 +215,16 @@
 :host ::ng-deep .pin--selected.pin--radar::after {
   content: '';
   position: absolute;
-  left: 50%;
-  bottom: 0;
+  /* Centered on the visible tip of the pin. The drop is 34px + 2*2px border
+     = 38px (content-box), rotated -45deg around its center (19,19), so the
+     tip lands at x=19, y=19+19*sqrt(2)~=46 inside the 34x42 marker box. */
+  box-sizing: border-box;
+  left: 19px;
+  top: 46px;
   width: 24px;
   height: 12px;
   margin-left: -12px;
-  margin-bottom: -6px;
+  margin-top: -6px;
   border: 2px solid var(--mr-primary);
   border-radius: 50%;
   pointer-events: none;
