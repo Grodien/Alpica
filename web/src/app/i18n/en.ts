@@ -41,6 +41,9 @@ export const en: Dict = {
 
   // --- Home: map ---
   'map.attribution': 'Map credits',
+  'map.mapData': 'Map data',
+  'map.contributors': ' contributors',
+  'map.mapStyle': 'Map style',
 
   // --- Home: footer ---
   'footer.claim': 'One Search. All Conditions.',

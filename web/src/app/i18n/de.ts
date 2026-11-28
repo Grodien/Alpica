@@ -41,6 +41,9 @@ export const de: Dict = {
 
   // --- Home: map ---
   'map.attribution': 'Kartenquellen',
+  'map.mapData': 'Kartendaten',
+  'map.contributors': '-Mitwirkende',
+  'map.mapStyle': 'Kartendarstellung',
 
   // --- Home: footer ---
   'footer.claim': 'One Search. All Conditions.',

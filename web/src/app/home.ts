@@ -56,8 +56,12 @@ const DEFAULT_ZOOM = 9;
  */
 const SKITOURENGURU_TILES = 'https://map.skitourenguru.com/AP_SG_TOPO_MINI.tms?x={x}&y={y}&z={z}';
 
-/** Fallback base map for areas outside the Skitourenguru coverage. */
-const FALLBACK_TILES = 'https://tile.opentopomap.org/{z}/{x}/{y}.png';
+/**
+ * Fallback base map for areas outside the Skitourenguru coverage. Documented
+ * path from opentopomap.org/about; Leaflet fills {s} with a/b/c (its default
+ * `subdomains`). consentmanager must allow `*.opentopomap.org`.
+ */
+const FALLBACK_TILES = 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png';
 
 /**
  * Selected-pin animation. true = radar waves expanding from the pin tip,
@@ -174,6 +178,8 @@ export class Home implements AfterViewInit, OnDestroy {
   private markers = new Map<number, import('leaflet').Marker>();
   private layer: import('leaflet').LayerGroup | null = null;
   private userMarker: import('leaflet').Marker | null = null;
+  /** Opens the map credits panel and auto-collapses it (set by addCreditsControl). */
+  private showCreditsBriefly: (() => void) | null = null;
   /** True while a geolocation request is in flight (for button state). */
   protected readonly locating = signal(false);
   private moveDebounce: ReturnType<typeof setTimeout> | null = null;
@@ -239,18 +245,22 @@ export class Home implements AfterViewInit, OnDestroy {
       let fallback: import('leaflet').TileLayer | null = null;
       primary.on('tileerror', () => {
         if (fallback || !this.map) return;
-        fallback = leaflet
-          .tileLayer(FALLBACK_TILES, {
-            maxZoom: 17,
-            zIndex: 0,
-            attribution:
-              '<a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> ' +
-              '(<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC-BY-SA</a>), ' +
-              '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
-          })
-          .addTo(this.map);
+        fallback = leaflet.tileLayer(FALLBACK_TILES, { maxZoom: 17, zIndex: 0 });
+        // Licence text as requested by OpenTopoMap (opentopomap.org/about).
+        // Built on demand so it follows the current UI language.
+        fallback.getAttribution = () =>
+          `${this.i18n.t('map.mapData')}: &copy; ` +
+          `<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>` +
+          `${this.i18n.t('map.contributors')}, SRTM | ${this.i18n.t('map.mapStyle')}: &copy; ` +
+          `<a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> ` +
+          `(<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC-BY-SA</a>)`;
+        fallback.addTo(this.map);
         // Make sure the primary layer stays on top of the fallback.
         primary.setZIndex(1);
+        // OSM attribution guidelines: the credit must be shown initially; it
+        // may collapse after 5 s or on map interaction and stay reachable via
+        // the "i" button. So pop the panel open once the fallback appears.
+        this.showCreditsBriefly?.();
       });
 
       this.layer = leaflet.layerGroup().addTo(this.map);
@@ -705,7 +715,8 @@ export class Home implements AfterViewInit, OnDestroy {
       panel.hidden = true;
 
       const render = () => {
-        // Attribution strings are static, trusted constants (see tile layers).
+        // Attribution strings are static, trusted constants (see tile layers)
+        // plus translation strings from our own dictionaries.
         const items: string[] = [];
         map.eachLayer((l) => {
           const a = (l as import('leaflet').TileLayer).getAttribution?.();
@@ -713,12 +724,31 @@ export class Home implements AfterViewInit, OnDestroy {
         });
         panel.innerHTML = items.map((a) => `<p>${a}</p>`).join('');
       };
+      let autoClose: ReturnType<typeof setTimeout> | null = null;
+      const clearAutoClose = () => {
+        if (autoClose) clearTimeout(autoClose);
+        autoClose = null;
+        map.off('movestart zoomstart', closeOnInteraction);
+      };
       const setOpen = (open: boolean) => {
+        clearAutoClose();
+        // Re-render on open so the text follows the current UI language.
+        if (open) render();
         panel.hidden = !open;
         btn.setAttribute('aria-expanded', String(open));
       };
+      const closeOnInteraction = () => setOpen(false);
       btn.addEventListener('click', () => setOpen(!!panel.hidden));
       map.on('click', () => setOpen(false));
+
+      // Open the panel, then collapse it after 5 s or on the next pan/zoom
+      // (OSM attribution guidelines, "Interactive maps").
+      this.showCreditsBriefly = () => {
+        if (!panel.hidden) return;
+        setOpen(true);
+        autoClose = setTimeout(() => setOpen(false), 5000);
+        map.on('movestart zoomstart', closeOnInteraction);
+      };
       // Only tile layers carry attribution; skip the (many) marker add/removes.
       map.on('layeradd layerremove', (e) => {
         if ((e.layer as import('leaflet').TileLayer).getAttribution?.()) render();
