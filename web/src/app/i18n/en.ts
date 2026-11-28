@@ -39,6 +39,9 @@ export const en: Dict = {
   // --- Home: results ---
   'home.resultsCount': '{count} results',
 
+  // --- Home: map ---
+  'map.attribution': 'Map credits',
+
   // --- Home: footer ---
   'footer.claim': 'One Search. All Conditions.',
   // Attribution is composed in the template from these parts + a real <a> so

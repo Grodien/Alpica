@@ -56,6 +56,9 @@ const DEFAULT_ZOOM = 9;
  */
 const SKITOURENGURU_TILES = 'https://map.skitourenguru.com/AP_SG_TOPO_MINI.tms?x={x}&y={y}&z={z}';
 
+/** Fallback base map for areas outside the Skitourenguru coverage. */
+const FALLBACK_TILES = 'https://tile.opentopomap.org/{z}/{x}/{y}.png';
+
 /**
  * Selected-pin animation. true = radar waves expanding from the pin tip,
  * false = the classic box-shadow pulse ring.
@@ -217,13 +220,38 @@ export class Home implements AfterViewInit, OnDestroy {
       // map (swisstopo for Switzerland, IGN for France, etc.), so no manual
       // layer switch is needed — one layer covers the whole Alps.
       // Uses an XYZ scheme with query params: ?x=&y=&z=.
-      leaflet
-        .tileLayer(SKITOURENGURU_TILES, {
-          maxZoom: 17,
-          attribution:
-            '&copy; <a href="https://skitourenguru.com">Skitourenguru</a> / swisstopo, IGN',
-        })
-        .addTo(this.map);
+      // Map credits live behind a small "i" button (bottom-left). It lists
+      // the attribution of whichever tile layers are currently on the map.
+      this.addCreditsControl(leaflet);
+
+      const primary = leaflet.tileLayer(SKITOURENGURU_TILES, {
+        maxZoom: 17,
+        attribution:
+          '&copy; <a href="https://skitourenguru.com" target="_blank" rel="noopener">Skitourenguru</a> / swisstopo, IGN',
+      });
+      primary.addTo(this.map);
+
+      // Fallback for regions Skitourenguru doesn't cover (it answers 404
+      // there, e.g. Australia): on the first tile error, add OpenTopoMap
+      // beneath. Tiles the primary layer can't deliver stay transparent, so
+      // the fallback shows through only where needed. Lazy, so users who stay
+      // in the Alps never request OpenTopoMap tiles.
+      let fallback: import('leaflet').TileLayer | null = null;
+      primary.on('tileerror', () => {
+        if (fallback || !this.map) return;
+        fallback = leaflet
+          .tileLayer(FALLBACK_TILES, {
+            maxZoom: 17,
+            zIndex: 0,
+            attribution:
+              '<a href="https://opentopomap.org" target="_blank" rel="noopener">OpenTopoMap</a> ' +
+              '(<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC-BY-SA</a>), ' +
+              '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+          })
+          .addTo(this.map);
+        // Make sure the primary layer stays on top of the fallback.
+        primary.setZIndex(1);
+      });
 
       this.layer = leaflet.layerGroup().addTo(this.map);
 
@@ -652,6 +680,57 @@ export class Home implements AfterViewInit, OnDestroy {
       const card = panel?.querySelector<HTMLElement>(`[data-report-id="${id}"]`);
       card?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }, 0);
+  }
+
+  /**
+   * Bottom-left "i" button (next to the scale bar) that toggles a small panel with the attribution
+   * of all tile layers currently on the map (collected via `layeradd` /
+   * `layerremove`, so the OpenTopoMap fallback credit appears only once used).
+   * Closes on map click.
+   */
+  private addCreditsControl(leaflet: typeof import('leaflet')): void {
+    const map = this.map;
+    if (!map) return;
+    const control = new leaflet.Control({ position: 'bottomleft' });
+    control.onAdd = () => {
+      const label = this.i18n.t('map.attribution');
+      const box = leaflet.DomUtil.create('div', 'map-credits');
+      const btn = leaflet.DomUtil.create('button', 'map-credits__btn', box) as HTMLButtonElement;
+      btn.type = 'button';
+      btn.textContent = 'i';
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('aria-expanded', 'false');
+      const panel = leaflet.DomUtil.create('div', 'map-credits__panel', box);
+      panel.hidden = true;
+
+      const render = () => {
+        // Attribution strings are static, trusted constants (see tile layers).
+        const items: string[] = [];
+        map.eachLayer((l) => {
+          const a = (l as import('leaflet').TileLayer).getAttribution?.();
+          if (a) items.push(a);
+        });
+        panel.innerHTML = items.map((a) => `<p>${a}</p>`).join('');
+      };
+      const setOpen = (open: boolean) => {
+        panel.hidden = !open;
+        btn.setAttribute('aria-expanded', String(open));
+      };
+      btn.addEventListener('click', () => setOpen(!!panel.hidden));
+      map.on('click', () => setOpen(false));
+      // Only tile layers carry attribution; skip the (many) marker add/removes.
+      map.on('layeradd layerremove', (e) => {
+        if ((e.layer as import('leaflet').TileLayer).getAttribution?.()) render();
+      });
+      render();
+
+      // Don't let clicks / double-clicks / scroll on the control reach the map.
+      leaflet.DomEvent.disableClickPropagation(box);
+      leaflet.DomEvent.disableScrollPropagation(box);
+      return box;
+    };
+    control.addTo(map);
   }
 
   /** Moves the persistent `pin--selected` highlight to the given marker. */

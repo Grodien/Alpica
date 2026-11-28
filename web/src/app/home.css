@@ -158,6 +158,64 @@
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
 }
 
+/* Map credits: small round "i" button (bottom-left) toggling a panel with the
+   tile attributions. */
+/* Bottom-left corner: lay the "i" button and the scale bar out side by side
+   (Leaflet stacks controls vertically by default), vertically centered. */
+:host ::ng-deep .leaflet-bottom.leaflet-left {
+  display: flex;
+  align-items: center;
+}
+:host ::ng-deep .map-credits {
+  position: relative;
+}
+:host ::ng-deep .map-credits__btn {
+  display: block;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--mr-dark);
+  font: italic 700 14px/26px Georgia, 'Times New Roman', serif;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+:host ::ng-deep .map-credits__btn:hover,
+:host ::ng-deep .map-credits__btn:focus-visible {
+  background: #fff;
+}
+:host ::ng-deep .map-credits__panel {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  width: max-content;
+  max-width: min(260px, 70vw);
+  padding: 0.45rem 0.65rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--mr-dark);
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.35;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+:host ::ng-deep .map-credits__panel[hidden] {
+  display: none;
+}
+:host ::ng-deep .map-credits__panel p {
+  margin: 0;
+}
+:host ::ng-deep .map-credits__panel p + p {
+  margin-top: 0.3rem;
+}
+:host ::ng-deep .map-credits__panel a {
+  color: var(--mr-primary);
+  text-decoration: underline;
+}
+
 /* Desktop hover tooltip on a pin: "Route type – Title, Date". */
 :host ::ng-deep .pin-tooltip {
   /* Leaflet positions tooltips absolutely, which shrinks them to the pin's
