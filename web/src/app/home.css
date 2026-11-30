@@ -326,6 +326,7 @@
   flex-direction: column;
   background: var(--mr-primary);
   min-height: 100vh;
+  min-height: 100dvh;
 }
 .app--mobile .content {
   display: flex;
@@ -734,7 +735,11 @@
 .app--desktop {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100vh; /* fallback for browsers without dvh */
+  /* 100vh is the *large* viewport on mobile browsers (URL bar collapsed), so on
+     tablets the bottom of the page, i.e. the footer, is pushed under the
+     browser UI / navigation bar. dvh tracks the actually visible height. */
+  height: 100dvh;
   overflow: hidden;
   max-width: none;
   margin: 0;
