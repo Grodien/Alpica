@@ -27,6 +27,23 @@ export interface Report {
   attribution: string | null;
 }
 
+/**
+ * True if the report has usable map coordinates. Missing values, non-finite
+ * numbers, out-of-range values and the "null island" placeholder (0, 0) that
+ * some sources emit for unknown locations are all treated as invalid, so such
+ * reports stay in the list but get no map pin.
+ */
+export function hasValidCoords(r: Pick<Report, 'latitude' | 'longitude'>): boolean {
+  if (r.latitude == null || r.longitude == null) return false;
+  // The API serializes MySQL DECIMAL columns as strings ("46.123456").
+  const lat = Number(r.latitude);
+  const lng = Number(r.longitude);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return false;
+  if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return false;
+  if (lat === 0 && lng === 0) return false;
+  return true;
+}
+
 export interface SearchResponse {
   count: number;
   results: Report[];

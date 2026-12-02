@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { ReportsService, type BoundingBox, type Report } from './reports.service';
+import { ReportsService, hasValidCoords, type BoundingBox, type Report } from './reports.service';
 import { ResultsList } from './results-list';
 import { FilterSheet } from './filter-sheet';
 import { FilterDropdown } from './filter-dropdown';
@@ -400,8 +400,8 @@ export class Home implements AfterViewInit, OnDestroy {
   private fitMapToResults(results: Report[]): void {
     if (!this.L || !this.map) return;
     const pts = results
-      .filter((r) => r.latitude != null && r.longitude != null)
-      .map((r) => [r.latitude as number, r.longitude as number] as [number, number]);
+      .filter(hasValidCoords)
+      .map((r) => [Number(r.latitude), Number(r.longitude)] as [number, number]);
     if (pts.length === 0) return;
     const bounds = this.L.latLngBounds(pts);
     // suppressNextSearch: fitBounds triggers moveend, but we must NOT run a bbox
@@ -592,11 +592,11 @@ export class Home implements AfterViewInit, OnDestroy {
     this.markers.clear();
 
     for (const r of results) {
-      if (r.latitude == null || r.longitude == null) continue;
+      if (!hasValidCoords(r)) continue;
       const { iconUrl, labelKey, color } = activityDisplay(r.activity);
       const label = this.i18n.t(labelKey);
       const desktop = this.isDesktop();
-      const marker = this.L.marker([r.latitude, r.longitude], {
+      const marker = this.L.marker([Number(r.latitude), Number(r.longitude)], {
         icon: this.L.divIcon({
           className: 'pin',
           // Teardrop pin in the category color with the white category icon.
