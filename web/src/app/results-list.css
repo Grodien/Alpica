@@ -198,8 +198,11 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  margin-top: 0.2rem;
-  padding: 0;
+  /* Larger hit area (easier right-click / tap) without moving the layout:
+     padding enlarges the clickable box, the equal negative margin cancels it
+     out so the text stays exactly where it was. */
+  padding: 6px 4px;
+  margin: calc(0.2rem - 6px) -4px -6px;
   border: none;
   background: none;
   cursor: pointer;

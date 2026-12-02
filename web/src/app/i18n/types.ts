@@ -7,6 +7,12 @@ export type Lang = (typeof LANGUAGES)[number];
 
 export const DEFAULT_LANG: Lang = 'de';
 
+/** Each language's name in that language (endonym), shown in the language dropdown. */
+export const LANGUAGE_NAMES: Record<Lang, string> = {
+  de: 'Deutsch',
+  en: 'English',
+};
+
 /** Narrows an arbitrary string to a supported Lang, or null if unsupported. */
 export function asLang(value: string | null | undefined): Lang | null {
   if (!value) return null;

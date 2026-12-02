@@ -809,6 +809,36 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0.75rem 1rem;
+  /* Match the language switcher above, which is nudged out by 0.75rem so its
+     right edge lines up with the results-list date column. */
+  margin-right: -0.75rem;
+}
+
+/* Reset-all-filters link (desktop): only rendered while a filter is active,
+   so it takes no space otherwise. */
+.app--desktop .dheader__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 6px 4px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.app--desktop .dheader__reset:hover {
+  text-decoration-thickness: 2px;
+}
+.app--desktop .dheader__reset:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 /* Search pill (desktop) */

@@ -26,7 +26,6 @@ export class ResultsList {
   readonly select = output<number>();
   readonly hover = output<number>();
   readonly hoverEnd = output<number>();
-  readonly open = output<Report>();
 
   protected readonly display = activityDisplay;
   protected readonly sourceName = sourceDisplay;

@@ -29,7 +29,7 @@ export const de: Dict = {
   'range.all': 'Alle',
 
   // --- Home: filter dropdowns (desktop) ---
-  'home.allCategories': 'Alle Kategorien',
+  'home.allCategories': 'Alle Aktivitäten',
   'home.allSources': 'Alle Quellen',
 
   // --- Home: map ---
@@ -38,6 +38,8 @@ export const de: Dict = {
 
   // --- Home: results ---
   'home.resultsCount': '{count} Ergebnisse',
+  'home.resultsCountOne': '{count} Ergebnis',
+  'home.resultsCountMax': '{count}+ Ergebnisse',
 
   // --- Home: map ---
   'map.attribution': 'Kartenquellen',
@@ -74,7 +76,7 @@ export const de: Dict = {
   'result.viewOnSkida': 'In der Skida-App ansehen',
   'result.viewOnRegobs': 'Original auf Regobs',
   'result.licenseLabel': 'Lizenz:',
-  'result.emptyViewport': 'Keine Ergebnisse im aktuellen Kartenausschnitt.',
+  'result.emptyViewport': 'Keine Ergebnisse im aktuellen Kartenausschnitt mit den ausgewählten Filtern',
   'result.ageToday': 'Heute',
   'result.ageYesterday': 'Gestern',
   'result.ageDays': '{days} Tage',

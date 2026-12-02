@@ -134,6 +134,16 @@ export class Home implements AfterViewInit, OnDestroy {
   /** Selected source keys. */
   protected readonly selectedSources = signal<string[]>([]);
 
+  /** Max results requested from the API; a full page means there may be more. */
+  protected readonly resultLimit = 200;
+
+  /** Translation key for the results counter (singular / plural / capped "200+"). */
+  protected readonly resultsCountKey = computed(() => {
+    const n = this.results().length;
+    if (n >= this.resultLimit) return 'home.resultsCountMax';
+    return n === 1 ? 'home.resultsCountOne' : 'home.resultsCount';
+  });
+
   /** Total number of active filters (activities + sources) for the button badge. */
   protected readonly activeFilterCount = computed(
     () => this.selectedActivities().length + this.selectedSources().length,
@@ -521,7 +531,7 @@ export class Home implements AfterViewInit, OnDestroy {
     const from = new Date();
     from.setUTCDate(from.getUTCDate() - days);
     from.setUTCHours(0, 0, 0, 0); // start of that day (reports are day-granular)
-    return { from: from.toISOString(), to: to.toISOString(), limit: 200 };
+    return { from: from.toISOString(), to: to.toISOString(), limit: this.resultLimit };
   }
 
   /** Updates results + redraws map markers. */
@@ -811,13 +821,6 @@ export class Home implements AfterViewInit, OnDestroy {
   /** List item hover end -> remove the transient hover highlight. */
   unhighlightPin(id: number): void {
     this.markers.get(id)?.getElement()?.classList.remove('pin--hover');
-  }
-
-  /** List item click -> open the source page. */
-  openReport(r: Report): void {
-    if (r.url && isPlatformBrowser(this.platformId)) {
-      window.open(r.url, '_blank', 'noopener,noreferrer');
-    }
   }
 
   trackById(_i: number, r: Report): number {

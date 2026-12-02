@@ -109,6 +109,17 @@ export async function* iterateConditions(since, until) {
   }
 }
 
+/**
+ * Gipfelbuch titles end with the tour date, e.g. "Schilt (2299m), 01.02.2026".
+ * The date is stored separately (report_date) and shown by the UI, so strip the
+ * trailing ", DD.MM.YYYY" here. Falls back to the original if nothing remains.
+ */
+export function cleanTitle(title) {
+  if (typeof title !== 'string') return null;
+  const cleaned = title.replace(/\s*[,\-–—]?\s*\d{1,2}\.\d{1,2}\.(?:\d{4}|\d{2})\s*$/, '').trim();
+  return cleaned || title.trim() || null;
+}
+
 /** Builds a free-text place from the spot title and region. */
 function buildPlace(cond) {
   const parts = [];
@@ -138,7 +149,7 @@ export function normalize(cond) {
   return {
     source: SOURCE,
     source_id: String(cond.id ?? cond.uuid),
-    title: cond?.title ?? null,
+    title: cleanTitle(cond?.title),
     report_date: reportDate(cond),
     latitude: cond?.spot?.latitude ?? null,
     longitude: cond?.spot?.longitude ?? null,

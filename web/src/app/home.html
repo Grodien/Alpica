@@ -104,6 +104,14 @@
           (toggle)="toggleSource($event)"
           (clear)="clearSources()"
         />
+        @if (activeFilterCount() > 0) {
+          <button type="button" class="dheader__reset" (click)="resetFilters()">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+              <path d="M4 12a8 8 0 1 1 2.3 5.6M4 12V7m0 5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+            {{ i18n.t('filter.reset') }}
+          </button>
+        }
       </div>
     </header>
   }
@@ -245,14 +253,13 @@
     </div>
 
     <section class="results" #resultsPanel>
-      <p class="results__count">{{ 'home.resultsCount' | t: { count: results().length } }}</p>
+      <p class="results__count">{{ resultsCountKey() | t: { count: results().length } }}</p>
       <app-results-list
         [reports]="orderedResults()"
         [selectedId]="selectedId()"
         (select)="selectFromList($event)"
         (hover)="highlightPin($event)"
         (hoverEnd)="unhighlightPin($event)"
-        (open)="openReport($event)"
       />
     </section>
   </div>

@@ -57,10 +57,14 @@
         @if (report.url || report.sourceUrl) {
           <div class="result__links">
             @if (report.url) {
-              <button
-                type="button"
+              <!-- Real link (not a button) so right-click "copy link", middle-click
+                   and open-in-new-tab work natively. -->
+              <a
                 class="result__link"
-                (click)="open.emit(report); $event.stopPropagation()"
+                [href]="report.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                (click)="$event.stopPropagation()"
               >
                 @if (isPartner(report)) {
                   {{ 'result.viewOnSkida' | t }}
@@ -68,7 +72,7 @@
                   {{ 'result.reportOn' | t: { source: sourceName(report.source) } }}
                 }
                 <span class="result__link-icon" aria-hidden="true">↗</span>
-              </button>
+              </a>
             }
             @if (report.sourceUrl) {
               <a

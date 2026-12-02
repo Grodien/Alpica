@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { I18nService } from './i18n.service';
-import { LANGUAGES, type Lang } from './types';
+import { LANGUAGES, LANGUAGE_NAMES, type Lang } from './types';
 
 /**
  * Language selector as a compact dropdown. The trigger shows a globe icon plus
@@ -73,7 +73,7 @@ import { LANGUAGES, type Lang } from './types';
                   <svg viewBox="0 0 16 16" width="13" height="13"><path d="M3 8l3.5 3.5L13 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 }
               </span>
-              <span class="langsw__name">{{ i18n.t('lang.' + lng) }}</span>
+              <span class="langsw__name">{{ names[lng] }}</span>
               <span class="langsw__abbr">{{ lng.toUpperCase() }}</span>
             </li>
           }
@@ -99,6 +99,7 @@ export class LangSwitcher {
   readonly variant = input<'bar' | 'solid'>('bar');
 
   protected readonly languages = LANGUAGES;
+  protected readonly names = LANGUAGE_NAMES;
   protected readonly open = signal(false);
 
   /** Fixed-position coordinates for the open menu (anchored to the trigger). */
