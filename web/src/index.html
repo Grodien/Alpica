@@ -6,21 +6,6 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <!-- Exclude functionally-essential content hosts (map tiles + report image
-       hosts) from the CMP auto-blocking. These serve map/photo content, not
-       tracking, so blocking them until consent breaks the map and thumbnails.
-       Must be set BEFORE the auto-blocking script below loads. -->
-  <script>
-    window.cmp_block_ignoredomains = [
-      "map.skitourenguru.com",
-      "media.camptocamp.org",
-      "camptocamp.org",
-      "gipfelbuch.ch",
-      "skitour.fr",
-      "powderguide.com"
-    ];
-  </script>
-
   <!-- Google Consent Mode v2 defaults ("Basic Implementation", see
        consentmanager docs). Must run before any Google code: everything is
        denied until the CMP sends a consent update. Requires
@@ -39,10 +24,10 @@
     dataLayer.push({ 'event': 'default_consent' });
   </script>
 
-  <!-- Consent Management Platform (consentmanager). Loaded before the Google
-       tag so it can release it (and send the Consent Mode update) once the
-       user consents. -->
-  <script type="text/javascript" data-cmp-ab="1" src="https://cdn.consentmanager.net/delivery/autoblocking/e5d836cd423f9.js" data-cmp-host="a.delivery.consentmanager.net" data-cmp-cdn="cdn.consentmanager.net" data-cmp-codesrc="0"></script>
+  <!-- Consent Management Platform (consentmanager), semi-automatic blocking
+       script (CMP ID via data-cmp-cdid). Loaded before the Google tag so it can
+       release it (and send the Consent Mode update) once the user consents. -->
+  <script type="text/javascript" data-cmp-ab="1" src="https://cdn.consentmanager.net/delivery/js/semiautomatic.min.js" data-cmp-cdid="e5d836cd423f9" data-cmp-host="a.delivery.consentmanager.net" data-cmp-cdn="cdn.consentmanager.net" data-cmp-codesrc="0"></script>
 
   <!-- Google tag (gtag.js) — IP anonymized. MANUALLY blocked for the Google
        Analytics vendor (s26): no src until the CMP releases it after consent,

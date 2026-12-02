@@ -59,17 +59,9 @@ const SKITOURENGURU_TILES = 'https://map.skitourenguru.com/AP_SG_TOPO_MINI.tms?x
 /**
  * Fallback base map for areas outside the Skitourenguru coverage. Documented
  * path from opentopomap.org/about; Leaflet fills {s} with a/b/c (its default
- * `subdomains`). consentmanager must allow `*.opentopomap.org`.
+ * `subdomains`).
  */
 const FALLBACK_TILES = 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png';
-
-/**
- * Workaround: exclude the OpenTopoMap fallback tiles from consentmanager's
- * auto-blocking (data-cmp-ab="1"). true = tiles load WITHOUT user consent
- * (user IP goes to OpenTopoMap; needs legal sign-off). false = the CMP decides
- * (tiles stay blocked until the CMP knows/releases the OpenTopoMap vendor).
- */
-const OTM_BYPASS_CMP_AUTOBLOCK = false;
 
 /**
  * Selected-pin animation. true = radar waves expanding from the pin tip,
@@ -264,22 +256,6 @@ export class Home implements AfterViewInit, OnDestroy {
       primary.on('tileerror', () => {
         if (fallback || !this.map) return;
         fallback = leaflet.tileLayer(FALLBACK_TILES, { maxZoom: 17, zIndex: 0 });
-        if (OTM_BYPASS_CMP_AUTOBLOCK) {
-          // Exclude the tiles from consentmanager's auto-blocking. The
-          // attribute must be set before the tile is inserted into the DOM,
-          // hence the custom createTile (mirrors Leaflet's default one).
-          const fb = fallback as any;
-          fb.createTile = (coords: import('leaflet').Coords, done: import('leaflet').DoneCallback) => {
-            const tile = document.createElement('img');
-            leaflet.DomEvent.on(tile, 'load', () => fb._tileOnLoad(done, tile));
-            leaflet.DomEvent.on(tile, 'error', (e) => fb._tileOnError(done, tile, e));
-            tile.alt = '';
-            tile.setAttribute('role', 'presentation');
-            tile.setAttribute('data-cmp-ab', '1');
-            tile.src = fallback!.getTileUrl(coords);
-            return tile;
-          };
-        }
         // Licence text as requested by OpenTopoMap (opentopomap.org/about).
         // Built on demand so it follows the current UI language.
         fallback.getAttribution = () =>
