@@ -58,6 +58,10 @@ export class I18nService {
     this.lang.set(next);
     const html = this.document.documentElement;
     if (html) html.setAttribute('lang', next);
+    // Keep the consentmanager language in sync after in-app language switches
+    // (initially set in index.html before the CMP script loads).
+    const win = this.document.defaultView as (Window & { cmp_setlang?: string }) | null;
+    if (win) win.cmp_setlang = next.toUpperCase();
   }
 
   /**

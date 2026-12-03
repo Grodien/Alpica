@@ -6,6 +6,11 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
+  <!-- Self-hosted fonts (see styles.css): preload the latin subsets used on
+       every page so text doesn't visibly swap on first load. -->
+  <link rel="preload" href="/assets/fonts/nunito-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+
   <!-- Google Consent Mode v2 defaults ("Basic Implementation", see
        consentmanager docs). Must run before any Google code: everything is
        denied until the CMP sends a consent update. Requires
@@ -22,6 +27,19 @@
       'wait_for_update': 500
     });
     dataLayer.push({ 'event': 'default_consent' });
+  </script>
+
+  <!-- Consent layer language = UI language. The language is the first URL
+       segment (/de/…, /en/…); fall back to <html lang> (set by SSR), then DE.
+       Must be set BEFORE the CMP script below loads. -->
+  <script>
+    (function () {
+      var supported = ['de', 'en'];
+      var seg = (location.pathname.split('/')[1] || '').toLowerCase();
+      var lang = supported.indexOf(seg) !== -1 ? seg
+        : (document.documentElement.lang || 'de').slice(0, 2).toLowerCase();
+      window.cmp_setlang = (supported.indexOf(lang) !== -1 ? lang : 'de').toUpperCase();
+    })();
   </script>
 
   <!-- Consent Management Platform (consentmanager), semi-automatic blocking
