@@ -54,6 +54,11 @@
 .privacy p {
   margin: 0 0 0.75rem;
 }
+/* Section headings receive programmatic focus when jumped to from the table of
+   contents (tabindex="-1"); no focus ring needed for that. */
+.privacy [tabindex='-1']:focus {
+  outline: none;
+}
 .privacy ul {
   margin: 0 0 0.75rem;
   padding-left: 1.5rem;
